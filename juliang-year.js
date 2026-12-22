@@ -1,8 +1,6 @@
 import {Spider} from "catvod";
 
 const API = "https://api.juliang.live/api/provide/vod/";
-const CATEGORY_ID = "201";
-const CATEGORY_NAME = "内地剧";
 const PAGE_SIZE = 20;
 
 function makeYears() {
@@ -31,7 +29,7 @@ function mapVod(v) {
     vod_name: v.vod_name || "",
     vod_pic: v.vod_pic || "",
     vod_remarks: v.vod_remarks || "",
-    type_name: v.type_name || CATEGORY_NAME,
+    type_name: v.type_name || "",
     vod_year: v.vod_year || "",
     vod_area: v.vod_area || "",
     vod_actor: v.vod_actor || "",
@@ -42,28 +40,36 @@ function mapVod(v) {
   };
 }
 
+function mapClasses(classes) {
+  if (!Array.isArray(classes)) return [];
+  return classes.map(item => ({
+    type_id: String(item.type_id || item.typeid || ""),
+    type_name: item.type_name || item.typename || ""
+  })).filter(item => item.type_id && item.type_name);
+}
+
 export default class JuliangYear extends Spider {
-  homeContent(filter) {
-    return {
-      class: [{type_id: CATEGORY_ID, type_name: CATEGORY_NAME}],
-      filters: {
-        [CATEGORY_ID]: [{
-          key: "year",
-          name: "年份",
-          init: "",
-          value: makeYears()
-        }]
-      }
-    };
+  async homeContent(filter) {
+    const data = await this.net.json(buildUrl({ac: "list", pg: 1}));
+    const classes = mapClasses(data.class);
+    const filters = {};
+    for (const item of classes) {
+      filters[item.type_id] = [{
+        key: "year",
+        name: "年份",
+        init: "",
+        value: makeYears()
+      }];
+    }
+    return {class: classes, filters};
   }
 
   async categoryContent(tid, pg, filter, extend) {
-    if (String(tid) !== CATEGORY_ID) return {list: [], page: 1, pagecount: 1, limit: PAGE_SIZE, total: 0};
-    const selectedYear = extend && extend.year ? String(extend.year) : "";
     const page = Math.max(1, parseInt(pg || "1", 10) || 1);
+    const selectedYear = extend && extend.year ? String(extend.year) : "";
     const data = await this.net.json(buildUrl({
       ac: "list",
-      t: CATEGORY_ID,
+      t: String(tid),
       year: selectedYear,
       pg: page
     }));
@@ -77,11 +83,13 @@ export default class JuliangYear extends Spider {
     };
   }
 
+  async searchContent(key, quick) {
+    const data = await this.net.json(buildUrl({ac: "list", wd: key, pg: 1}));
+    return {list: Array.isArray(data.list) ? data.list.map(mapVod) : []};
+  }
+
   async detailContent(ids) {
-    const data = await this.net.json(buildUrl({
-      ac: "detail",
-      ids: ids.join(",")
-    }));
+    const data = await this.net.json(buildUrl({ac: "detail", ids: ids.join(",")}));
     return {list: Array.isArray(data.list) ? data.list.map(mapVod) : []};
   }
 
