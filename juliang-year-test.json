@@ -4,7 +4,7 @@
       "key": "巨量年份测试",
       "name": "巨量（年份筛选测试）",
       "type": 3,
-      "api": "./juliang-year.js",
+      "api": "https://raw.githubusercontent.com/YUYU9018/fongmi-config/test-juliang-year-filter/juliang-year.js",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1,
