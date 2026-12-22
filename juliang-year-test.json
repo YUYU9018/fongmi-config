@@ -1,0 +1,14 @@
+{
+  "sites": [
+    {
+      "key": "巨量年份测试",
+      "name": "巨量（年份筛选测试）",
+      "type": 3,
+      "api": "./juliang-year.js",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1,
+      "changeable": 0
+    }
+  ]
+}
